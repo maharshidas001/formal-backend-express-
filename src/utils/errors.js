@@ -1,8 +1,10 @@
 import { AppError } from "./appError.js";
 
 export class ValidationError extends AppError {
-  constructor(message = 'Validation Error!') {
+  constructor(errors = [], message = 'Validation Error!') {
     super(message, 400);
+
+    this.errors = errors;
   }
 };
 

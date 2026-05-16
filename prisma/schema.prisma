@@ -14,7 +14,7 @@ model User {
   password      String
   avatar        String?
   bio           String?
-  dob           DateTime
+  dob           DateTime?
   address       String?
   website       String?
   lastSeen      DateTime?

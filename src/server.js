@@ -3,7 +3,7 @@ import cors from "cors";
 import { Server } from "node:http";
 import { initializeSocketServer } from "./socket/socket.js";
 import { globalErrorHandler } from "./lib/globalErrorHandler.js";
-import { ENV_CONF } from "./lib/env.js";
+import { ENV_CONF } from "./utils/env.js";
 
 const app = express();
 

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { ENV_CONF } from "../lib/env.js";
+import { ENV_CONF } from "../utils/env.js";
 
 const homeRouter = Router();
 
