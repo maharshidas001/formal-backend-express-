@@ -3,7 +3,7 @@ import { InternalServerError } from "../utils/errors.js";
 
 const getUserService = async ({ email }) => {
   try {
-    return await prismaDB.user.findUnique({
+    return await prismaDB.user.findFirst({
       where: {
         email,
       },
@@ -12,7 +12,7 @@ const getUserService = async ({ email }) => {
         email: true,
         password: true,
       }
-    })
+    });
   } catch (error) {
     throw new InternalServerError('Something went wrong while finding the user!');
   }
@@ -39,5 +39,6 @@ const createUserService = async ({ name, email, password }) => {
 };
 
 export {
-  getUserService
+  getUserService,
+  createUserService,
 };

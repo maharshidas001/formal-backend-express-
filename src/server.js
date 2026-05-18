@@ -22,12 +22,14 @@ initializeSocketServer(server);
 
 // Routers
 import homeRouter from "./routes/home.route.js";
+import authRouter from "./routes/auth.route.js";
 app.use('/', homeRouter);
+app.use('/api/v1/auth', authRouter);
 
 app.use(globalErrorHandler);
 
 const PORT = ENV_CONF.port || 3000;
 
 server.listen(PORT, () => {
-  console.log(`Server started at http://localhost:${PORT}`);
+  console.log(`Server started at http://localhost:${PORT}\n`);
 });
