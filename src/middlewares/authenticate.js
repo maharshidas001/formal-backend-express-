@@ -5,14 +5,14 @@ import { verifyToken } from "../lib/jose.js";
 import { UnauthorizedError, ValidationError } from "../utils/errors.js";
 
 // Authenticate middleware
-export const authenticate = catchAsync(async (req, res) => {
-  const token = req?.cookie.authTokenFormal;
+export const authenticate = catchAsync(async (req, res, next) => {
+  const token = req?.cookies.authTokenFormal;
 
   if (!token) {
     throw new ValidationError([], 'No token provided!');
   }
 
-  const payload = await verifyToken(token);
+  const payload = await verifyToken(token.token);
   const jti = payload.jti;
 
   if (!jti) {

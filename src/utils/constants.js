@@ -1,4 +1,4 @@
-import { ENV_CONF } from "./env";
+import { ENV_CONF } from "./env.js";
 
 export const cookieOption = {
   httpOnly: true,

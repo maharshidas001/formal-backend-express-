@@ -1,6 +1,7 @@
+import { Server } from "node:http";
 import express from "express";
 import cors from "cors";
-import { Server } from "node:http";
+import cookieParser from "cookie-parser";
 import { initializeSocketServer } from "./socket/socket.js";
 import { globalErrorHandler } from "./middlewares/globalErrorHandler.js";
 import { ENV_CONF } from "./utils/env.js";
@@ -12,6 +13,7 @@ app.use(cors({
   credentials: true,
 }));
 app.use(express.json());
+app.use(cookieParser())
 app.use(express.urlencoded());
 
 // HTTP server
