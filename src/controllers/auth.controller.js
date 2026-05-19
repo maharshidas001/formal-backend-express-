@@ -1,10 +1,21 @@
-import { getUserService, createUserService } from "../service/auth.service.js";
+import {
+  getUserService,
+  createUserService,
+} from "../service/auth.service.js";
 import { signToken, verifyToken } from '../lib/jose.js';
-import { registerUserSchema } from '../validators/auth.validator.js';
+import {
+  loginUserSchema,
+  registerUserSchema
+} from '../validators/auth.validator.js';
 import { validate } from '../utils/validate.js';
-import { ConflictError, InternalServerError, NotFoundError } from "../utils/errors.js";
+import {
+  ConflictError,
+  InternalServerError,
+  UnauthorizedError
+} from "../utils/errors.js";
 import { hash, compare } from "bcryptjs";
 import { catchAsync } from "../lib/catchAsync.js";
+import { cookieOption } from "../utils/constants.js";
 
 // ------------------- Register User ------------------------
 export const registerUser = catchAsync(async (req, res) => {
@@ -30,19 +41,29 @@ export const registerUser = catchAsync(async (req, res) => {
   }
 
   // sign a new token
-  const token = await signToken(createdUser);
+  const { token } = await signToken(createdUser);
 
-  const cookieOption = {
-    httpOnly: true,
-    secure: true,
-    sameSite: "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000
-  };
+  return res
+    .cookie('authTokenFormal', token, cookieOption)
+    .status(201)
+    .json({
+      success: true,
+      statusCode: 201,
+      message: "User Created.",
+      data: null
+    });
+});
 
-  return res.status(201).json({
-    success: true,
-    statusCode: 201,
-    message: "User Created.",
-    data: createdUser
-  }).cookie('authTokenFormal', token, cookieOption);
+// ---------------------- Login User -------------------------
+export const loginUser = catchAsync(async (req, res) => {
+  // validate data
+  const validatedData = validate(loginUserSchema, req.body);
+  const { email, password } = validatedData;
+
+  // check if the user already exist or not
+  const isUserExists = await getUserService({ email });
+
+  if (!isUserExists?.id) {
+    throw new UnauthorizedError('Invalid email or password!');
+  }
 });
