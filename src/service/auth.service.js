@@ -1,6 +1,4 @@
 import { prismaDB } from "../lib/prisma.js";
-import { InternalServerError } from "../utils/errors.js";
-import { catchAsync } from "../lib/catchAsync.js";
 
 const getUserService = async ({ email }) => {
   try {
@@ -15,7 +13,7 @@ const getUserService = async ({ email }) => {
       }
     });
   } catch (error) {
-    throw new InternalServerError('Something went wrong while getting the user!')
+    throw error;
   }
 };
 
@@ -31,7 +29,7 @@ const getUserWithoutPasswordService = async ({ email }) => {
       }
     });
   } catch (error) {
-    throw new InternalServerError('Something went wrong while getting the user!')
+    throw error;
   }
 };
 
@@ -52,7 +50,7 @@ const createUserService = async ({ name, email, password }) => {
       }
     });
   } catch (error) {
-    throw new InternalServerError('Something went wrong while creating the user!');
+    throw error;
   }
 };
 
