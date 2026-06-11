@@ -8,20 +8,24 @@ datasource db {
 }
 
 model User {
-  id            String               @id @default(cuid())
-  name          String
-  email         String               @unique
-  password      String
-  avatar        String?
-  bio           String?
-  dob           DateTime?
-  address       String?
-  website       String?
-  status        USER_STATUS          @default(OFFLINE)
-  conversations ConversationMember[]
-  messages      Message[]
-  createdAt     DateTime             @default(now())
-  updatedAt     DateTime             @updatedAt
+  id                  String               @id @default(cuid())
+  name                String
+  email               String               @unique
+  password            String
+  avatar              String?
+  bio                 String?
+  dob                 DateTime?
+  address             String?
+  website             String?
+  status              USER_STATUS          @default(OFFLINE)
+  conversations       ConversationMember[]
+  messages            Message[]
+  sentFriendships     Friendship[]         @relation("FriendshipSender")
+  receivedFriendships Friendship[]         @relation("FriendshipReceiver")
+  notifications       Notification[]       @relation("ReceivedNotifiaction")
+  sentNotifications   Notification[]       @relation("SentNotification")
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
 }
 
 model Conversation {
@@ -56,9 +60,9 @@ model Message {
   content        String?
   type           MessageType  @default(TEXT)
   reactions      Reaction[]
+  attachments    Attachment[]
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
-  attachments    Attachment[]
 }
 
 model Attachment {
@@ -73,10 +77,44 @@ model Attachment {
 }
 
 model Reaction {
-  id        String  @id @default(cuid())
+  id        String   @id @default(cuid())
   reaction  String
   messageId String
-  message   Message @relation(fields: [messageId], references: [id])
+  message   Message  @relation(fields: [messageId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Friendship {
+  id         String           @id @default(cuid())
+  senderId   String
+  receiverId String
+  sender     User             @relation("FriendshipSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver   User             @relation("FriendshipReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  status     FriendshipStatus @default(PENDING)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@unique([senderId, receiverId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation("ReceivedNotifiaction", fields: [userId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     User?            @relation("SentNotification", fields: [actorId], references: [id], onDelete: SetNull)
+  type      NotificationType
+  title     String
+  message   String?
+  isRead    Boolean          @default(false)
+  enityId   String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
 }
 
 enum USER_STATUS {
@@ -94,4 +132,20 @@ enum MessageType {
   TEXT
   IMAGE
   VIDEO
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  BLOCKED
+}
+
+enum NotificationType {
+  FRIEND_REQUEST
+  FRIEND_ACCEPTED
+  MESSAGE
+  GROUP_INVITE
+  CHANNEL_INVITE
+  MENTION
 }
