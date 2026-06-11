@@ -207,8 +207,53 @@ const deleteConversationService = async ({ conversationId }) => {
   }
 };
 
+// Check if already has a conversation
+const isExistedConversationService = async ({ senderId, receiverId }) => {
+  try {
+    return await prismaDB.conversation.findFirst({
+      where: {
+        AND: [
+          {
+            members: {
+              some: { userId: senderId }
+            }
+          },
+          {
+            members: {
+              some: { userId: receiverId }
+            }
+          }
+        ],
+        type: "PRIVATE",
+      },
+      select: {
+        id: true,
+        type: true,
+        updatedAt: true,
+        createdAt: true,
+        members: {
+          select: {
+            userId: true,
+            // this is only for testing
+            user: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+              }
+            }
+          }
+        },
+      },
+    });
+  } catch (error) {
+    throw error;
+  }
+};
+
 export {
   getSingleConversationService,
   getAllConversationsService,
   createDirectConversationService,
+  isExistedConversationService,
 };

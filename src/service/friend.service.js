@@ -63,7 +63,7 @@ const updateFriendshipStatusService = async ({ senderId, receiverId, requestId, 
 };
 
 // Get total friends count
-const getTotalFriendshipCount = async ({ userId }) => {
+const getTotalFriendshipCountService = async ({ userId }) => {
   try {
     return await prismaDB.friendship.count({
       where: {
@@ -82,5 +82,5 @@ export {
   checkAreFriendsService,
   createFriendRequestService,
   updateFriendshipStatusService,
-  getTotalFriendshipCount,
+  getTotalFriendshipCountService,
 }
